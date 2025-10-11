@@ -18,7 +18,7 @@ except ImportError:
 
 # Configure Gemini AI
 if GEMINI_AVAILABLE:
-    api_key = "AIzaSyABXUDRaxzT8A0t5Vro1ZMkCc8OHxuY_7Y"
+    api_key = os.getenv("GEMINI_API_KEY", "")
     if api_key:
         genai.configure(api_key=api_key)
         model = genai.GenerativeModel('gemini-2.0-flash')

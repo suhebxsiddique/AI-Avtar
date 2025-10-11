@@ -29,7 +29,8 @@ export default function Home() {
       setError(null)
       
       // Get API URL with fallback
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'
+  // Use NEXT_PUBLIC_API_URL; only fall back to localhost in development
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8001' : '')
       setApiUrl(baseUrl)
       
       console.log('Fetching companions from:', `${baseUrl}/api/companions`)
