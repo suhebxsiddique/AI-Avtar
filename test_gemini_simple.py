@@ -9,8 +9,8 @@ try:
     import google.generativeai as genai
     print("SUCCESS: Google Generative AI imported successfully")
     
-    # Configure Gemini AI with your API key
-    api_key = "AIzaSyABXUDRaxzT8A0t5Vro1ZMkCc8OHxuY_7Y"
+    # Configure Gemini AI with your API key from environment
+    api_key = os.getenv("GEMINI_API_KEY", "")
     if api_key:
         print(f"SUCCESS: API Key found: {api_key[:10]}...")
         genai.configure(api_key=api_key)
@@ -32,7 +32,7 @@ try:
         print("\nSUCCESS: Gemini AI integration is working!")
         
     else:
-        print("ERROR: GEMINI_API_KEY not found in environment")
+        print("ERROR: GEMINI_API_KEY not found in environment; set GEMINI_API_KEY in backend/.env or your shell before running this test.")
         
 except ImportError as e:
     print(f"ERROR: Failed to import google.generativeai: {e}")
