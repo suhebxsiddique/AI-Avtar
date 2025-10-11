@@ -160,3 +160,4 @@ npm run dev
 
 The AI Companion Video Call application is fully functional and ready for demonstration. All core features are implemented and working as specified in the requirements.
 
+

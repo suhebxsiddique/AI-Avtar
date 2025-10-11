@@ -1,47 +1,123 @@
-# AI Companion Video Call & Streaming
+# AI Avatar
 
-A real-time video calling application that enables users to have video conversations with AI companions using WebRTC technology.
+## GitHub + Vercel Deployment
 
-## Features
+This repository is structured as a monorepo with a Next.js frontend in `frontend/` and a Python FastAPI backend in `backend/`.
 
-- **Companion Selection**: Browse and select from multiple AI companions with avatars and voice IDs
-- **Real-time Video Calls**: WebRTC-based peer-to-peer video streaming
-- **Live Chat**: Real-time messaging during video calls
-- **Call Controls**: Mute/unmute, camera toggle, recording, call timer
-- **Responsive Design**: Modern UI with Tailwind CSS
+- GitHub CI: A minimal workflow at `.github/workflows/frontend-ci.yml` installs dependencies and builds the frontend on push/PR to `main`.
+- Vercel: A `vercel.json` at the repo root points Vercel to the `frontend/` project so you can deploy it directly from GitHub.
 
-## Tech Stack
+### Environment variables
 
-### Frontend
-- Next.js 14 with TypeScript
-- Tailwind CSS for styling
-- Socket.IO client for WebRTC signaling
-- Custom WebRTC hook for media management
+Frontend expects `NEXT_PUBLIC_API_URL` to point to your backend API (for local dev you can use `http://localhost:8001`).
 
-### Backend
-- FastAPI with Python
-- WebSocket signaling for WebRTC
-- Redis for room management
-- External API integration for companion data
+Set this in Vercel Project Settings > Environment Variables:
 
-## Quick Start
+- Name: `NEXT_PUBLIC_API_URL`
+- Value: your backend base URL (e.g., `https://your-backend.example.com`)
+
+You can also add a `frontend/.env` locally for development.
+
+### Steps to deploy on Vercel
+
+1. Push this repository to GitHub.
+2. In Vercel, import the project from GitHub.
+3. Root Directory: keep default; `vercel.json` routes builds to `frontend/` automatically.
+4. Set `NEXT_PUBLIC_API_URL` in Project Settings.
+5. Deploy. Vercel will detect Next.js and build `frontend/`.
+
+Backend can be run separately (e.g., on Render, Railway, Fly.io, or a VM). See `backend/README` notes below.
+# AI Companion Video Call & Chat Platform
+
+A real-time video calling and chat application with AI companions powered by Google Gemini AI. Interact with Suheb, Rohit, and Arif through live chat and video calls with intelligent, context-aware responses.
+
+## 🌟 Features
+
+### Core Features
+- **🤖 AI-Powered Companions**: Three unique AI personalities powered by Google Gemini
+  - **Suheb**: Friendly, casual, and enthusiastic tech companion
+  - **Rohit**: Professional AI assistant with deep expertise
+  - **Arif**: Tech-savvy innovator passionate about AI and innovation
+
+- **💬 Live Chat Mode**: Real-time text conversations with AI
+  - Instant responses using Gemini AI
+  - Context-aware conversations
+  - Message history
+  - Typing indicators
+
+- **🎥 Video Calls**: WebRTC-based real-time video communication
+  - Peer-to-peer video streaming
+  - Live chat during video calls
+  - AI responses during calls
+  - Call controls (mute, camera, recording)
+
+- **🔊 Voice Interaction**: Natural voice responses
+  - Text-to-Speech for AI responses
+  - Toggle voice on/off
+  - Browser-based speech synthesis
+  - Companion-specific voices
+
+- **⚡ Real-time Features**
+  - WebSocket signaling for instant communication
+  - Live AI response generation
+  - Typing indicators
+  - Real-time message streaming
+
+## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ and npm
-- Python 3.8+
-- Redis server
+- **Python 3.8+** ([Download](https://www.python.org/downloads/))
+- **Node.js 18+** ([Download](https://nodejs.org/))
+- **Google Gemini API Key** ([Get one here](https://makersuite.google.com/app/apikey))
 
-### Backend Setup
+### Installation
 
-1. Navigate to the backend directory:
+#### Option 1: Automated Setup (Recommended for Windows)
 ```bash
-cd backend
+# Simply run the batch file
+start_app.bat
 ```
 
-2. Create a virtual environment:
+#### Option 2: Manual Setup
+
+**1. Backend Setup**
 ```bash
+cd backend
+
+# Create and activate virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+# Windows:
+venv\Scripts\activate
+# Linux/Mac:
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Configure environment
+# Edit .env file and add:
+# GEMINI_API_KEY=your_actual_api_key_here
+# The file already contains: AIzaSyABXUDRaxzT8A0t5Vro1ZMkCc8OHxuY_7Y
+
+# Start backend server
+python main.py
+```
+
+**2. Frontend Setup**
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+```
+
+**3. Access the Application**
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000
+- API Documentation: http://localhost:8000/docs
 ```
 
 3. Install dependencies:
@@ -49,7 +125,13 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-4. Start Redis server (if not running):
+4. Set up environment variables:
+```bash
+cp env.example .env
+# Edit .env and add your GEMINI_API_KEY
+```
+
+5. Start Redis server (if not running):
 ```bash
 # On Windows with Redis installed
 redis-server
@@ -61,7 +143,7 @@ brew services start redis
 sudo systemctl start redis
 ```
 
-5. Run the backend server:
+6. Run the backend server:
 ```bash
 python main.py
 ```
@@ -114,9 +196,12 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 1. Start both backend and frontend servers
 2. Open `http://localhost:3000` in your browser
 3. Select a companion from the available options
-4. Click "Start Video Call" to begin the video conversation
+4. Choose between:
+   - **Video Call**: Click "Video Call" for face-to-face conversation with AI
+   - **Chat**: Click "Chat" for text-based conversation with AI
 5. Use the call controls to mute/unmute, toggle camera, or start recording
-6. Use the chat panel to send messages during the call
+6. Use the chat panel to send messages and receive AI responses
+7. Toggle voice on/off to hear AI companion speak
 
 ## Architecture
 
@@ -189,4 +274,5 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 ## License
 
 MIT License - see LICENSE file for details.
+
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import VideoCallModal from '@/components/VideoCallModal'
+import EnhancedVideoCallModal from '@/components/EnhancedVideoCallModal'
 
 interface Companion {
   id: string
@@ -89,7 +89,7 @@ export default function CallPage() {
   }
 
   return (
-    <VideoCallModal
+    <EnhancedVideoCallModal
       roomId={roomId}
       userId={userId!}
       companion={companion}
@@ -98,4 +98,5 @@ export default function CallPage() {
     />
   )
 }
+
 

@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useWebRTC } from '@/hooks/useWebRTC'
-import { Mic, MicOff, Video, VideoOff, Phone, PhoneOff, MessageCircle, X } from 'lucide-react'
+import { useVoice } from '@/hooks/useVoice'
+import { Mic, MicOff, Video, VideoOff, Phone, PhoneOff, MessageCircle, X, Send, Volume2, VolumeX } from 'lucide-react'
 
 interface Companion {
   id: string
@@ -10,6 +11,14 @@ interface Companion {
   avatar_url: string
   voice_id: string
   description: string
+}
+
+interface ChatMessage {
+  from: string
+  text: string
+  timestamp: string
+  isTyping?: boolean
+  companion?: any
 }
 
 interface VideoCallModalProps {
@@ -30,10 +39,14 @@ export default function VideoCallModal({
   captions = false
 }: VideoCallModalProps) {
   const [showChat, setShowChat] = useState(false)
-  const [chatMessages, setChatMessages] = useState<Array<{ from: string; text: string; timestamp: string }>>([])
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
   const [newMessage, setNewMessage] = useState('')
   const [isConnecting, setIsConnecting] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [hasGreeted, setHasGreeted] = useState(false)
+  const [isTypingMessage, setIsTypingMessage] = useState('')
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const [voiceEnabled, setVoiceEnabled] = useState(true)
 
   const localVideoRef = useRef<HTMLVideoElement>(null)
   const remoteVideoRef = useRef<HTMLVideoElement>(null)
@@ -56,12 +69,53 @@ export default function VideoCallModal({
     endCall
   } = useWebRTC()
 
+  const { speak, stop: stopVoice, isSpeaking: voiceIsSpeaking, checkSupport } = useVoice()
+
   useEffect(() => {
     initializeCall()
+    checkSupport() // Check voice support
     return () => {
       endCall()
+      stopVoice() // Stop any ongoing speech
     }
   }, [])
+
+  useEffect(() => {
+    // Send initial greeting when call starts
+    if (isConnected && !hasGreeted) {
+      sendInitialGreeting()
+      setHasGreeted(true)
+    }
+  }, [isConnected, hasGreeted])
+
+  const sendInitialGreeting = async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/ai/greeting/${companion.id}?call_type=video_call`)
+      const data = await response.json()
+      
+      if (data.greeting) {
+        const greetingMessage = {
+          from: 'companion',
+          text: data.greeting,
+          timestamp: new Date().toISOString(),
+          companion: companion
+        }
+        setChatMessages(prev => [...prev, greetingMessage])
+        
+        // Speak the greeting if voice is enabled
+        if (voiceEnabled) {
+          speak(data.greeting, companion.id)
+        }
+        
+        // Notify parent component about the greeting
+        if (onMessage) {
+          onMessage({ from: 'companion', text: data.greeting })
+        }
+      }
+    } catch (error) {
+      console.error('Error getting greeting:', error)
+    }
+  }
 
   useEffect(() => {
     if (localStream && localVideoRef.current) {
@@ -157,14 +211,33 @@ export default function VideoCallModal({
             from: 'companion',
             text: data.ai_response,
             timestamp: new Date().toISOString(),
-            companion: data.companion
+            companion: companion
           }
           setChatMessages(prev => [...prev, aiMessage])
+          
+          // Speak the AI response if voice is enabled
+          if (voiceEnabled) {
+            speak(data.ai_response, companion.id)
+          }
+          
+          // Notify parent component about the AI response
+          if (onMessage) {
+            onMessage({ from: 'companion', text: data.ai_response })
+          }
         }
       } catch (error) {
         console.error('Error sending message:', error)
         // Remove typing indicator on error
         setChatMessages(prev => prev.filter(msg => !msg.isTyping))
+        
+        // Add error message
+        const errorMessage = {
+          from: 'companion',
+          text: "I'm having trouble processing that right now. Could you try again?",
+          timestamp: new Date().toISOString(),
+          companion: companion
+        }
+        setChatMessages(prev => [...prev, errorMessage])
       }
       
       setNewMessage('')
@@ -218,6 +291,15 @@ export default function VideoCallModal({
         </div>
         
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setVoiceEnabled(!voiceEnabled)}
+            className={`p-2 rounded-lg transition-colors ${
+              voiceEnabled ? 'bg-green-600 hover:bg-green-700' : 'hover:bg-gray-700'
+            }`}
+            title={voiceEnabled ? 'Disable voice' : 'Enable voice'}
+          >
+            {voiceEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+          </button>
           <button
             onClick={() => setShowChat(!showChat)}
             className="p-2 hover:bg-gray-700 rounded-lg transition-colors"

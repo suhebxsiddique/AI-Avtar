@@ -239,3 +239,4 @@ sequenceDiagram
 - **VR/AR Support**: Immersive video calls
 - **IoT Integration**: Smart device connectivity
 
+

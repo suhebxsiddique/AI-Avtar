@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": "ai-avatar-frontend",
+  "builds": [
+    { "src": "frontend/package.json", "use": "@vercel/next" }
+  ],
+  "framework": "nextjs",
+  "routes": [
+    { "src": "/(.*)", "dest": "frontend/$1" }
+  ]
+}
